@@ -91,12 +91,13 @@ section { padding: clamp(72px, 9vw, 120px) var(--m) 0; }
 .agent { display: grid; gap: 6px; background: var(--card); padding: 24px; align-content: start; }
 .agent-role { color: var(--acc); font-weight: 600; font-size: 15px; }
 
-.home-dialog { border: 0; padding: 0; width: min(920px, calc(100% - 32px)); max-height: calc(100svh - 32px); background: var(--card); color: var(--ink); }
+.home-dialog { border: 0; padding: 0; margin: auto; width: min(920px, calc(100% - 32px)); max-height: calc(100svh - 32px); background: var(--card); color: var(--ink); }
 /* overscroll-behavior: scrolling inside the window or over the backdrop doesn't scroll the page behind */
 .home-dialog:modal { overscroll-behavior: contain; }
 .home-dialog::backdrop { background: rgb(21 26 31 / 0.6); overflow: hidden; overscroll-behavior: contain; }
 .home-dialog[open] { display: grid; grid-template-columns: 1.2fr 1fr; }
-.dlg-pic { background: #e6e2d8; min-height: 280px; display: grid; place-items: center; color: var(--muted); font-weight: 600; }
+/* overflow and the 0-minimum track: the photo fills its frame and is cropped to it, never spilling over the text */
+.dlg-pic { background: #e6e2d8; min-height: 280px; display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); place-items: center; overflow: hidden; color: var(--muted); font-weight: 600; }
 .dlg-pic img { width: 100%; height: 100%; object-fit: cover; }
 .dlg-body { padding: 28px; display: grid; gap: 12px; align-content: start; overflow: auto; }
 .dlg-price { font-weight: 800; font-size: 26px; }

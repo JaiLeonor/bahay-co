@@ -1,12 +1,13 @@
 import { useEffect } from 'react'
 import { factsText, priceText } from '../lib/format.js'
 
-// The details window for one listing: a native modal <dialog>. Esc closes it, closedby="any"
-// lets a click outside close it, and the browser returns focus to the listing that opened it.
+// The details window for one listing: a native modal <dialog>. Esc closes it and closedby="any"
+// lets a click outside close it. HomeFinder puts focus back on the listing that opened it.
 export default function HomeDialog({ home, dialogRef, onClosed, onAsk }) {
-  // Safari doesn't support closedby yet: there, close on a press and release outside the box.
-  // (Checking the pointer position, not the click target, so clicks on the window's own
-  // padding don't close it.)
+  // Safari doesn't support closedby yet: there, a left click or tap that starts and ends outside
+  // the box closes it. It closes on the click, not on pointerup, so the click is used up on the
+  // window and a tap over another listing doesn't open that one too. (Checking the pointer
+  // position, not the click target, so clicks on the window's own padding don't close it.)
   useEffect(() => {
     const dialog = dialogRef.current
     if ('closedBy' in HTMLDialogElement.prototype) return
@@ -16,22 +17,23 @@ export default function HomeDialog({ home, dialogRef, onClosed, onAsk }) {
     }
     let pressedOutside = false
     const onDown = (e) => {
-      pressedOutside = outside(e)
+      pressedOutside = e.button === 0 && outside(e)
     }
-    const onUp = (e) => {
+    const onClick = (e) => {
       if (pressedOutside && outside(e)) dialog.close()
+      pressedOutside = false
     }
     dialog.addEventListener('pointerdown', onDown)
-    dialog.addEventListener('pointerup', onUp)
+    dialog.addEventListener('click', onClick)
     return () => {
       dialog.removeEventListener('pointerdown', onDown)
-      dialog.removeEventListener('pointerup', onUp)
+      dialog.removeEventListener('click', onClick)
     }
   }, [dialogRef])
 
   function ask() {
-    dialogRef.current.close()
     onAsk(home)
+    dialogRef.current.close()
   }
 
   return (

@@ -16,6 +16,8 @@ export default function HomeFinder() {
   const firstDealRef = useRef(null)
   const dialogRef = useRef(null)
   const sellNameRef = useRef(null)
+  const openerRef = useRef(null)
+  const askingRef = useRef(false)
 
   const shown = HOMES.filter(
     (h) =>
@@ -50,12 +52,27 @@ export default function HomeFinder() {
     if (openHome && !dialogRef.current.open) dialogRef.current.showModal()
   }, [openHome])
 
+  function openListing(home, card) {
+    openerRef.current = card
+    setOpenHome(home)
+  }
+
+  // The window closed (Close, Esc, a click outside, or "Ask about this home"). Put focus back on
+  // the listing that opened it: Safari doesn't, because a click there never focuses the card.
+  function onDialogClosed() {
+    if (dialogRef.current.open) return // already reopened for another listing
+    setOpenHome(null)
+    if (askingRef.current) askingRef.current = false
+    else openerRef.current?.focus()
+  }
+
   function clearFilters() {
     setFilters(NO_FILTERS)
     firstDealRef.current.focus()
   }
 
   function askAbout(home) {
+    askingRef.current = true
     setAbout(`I'd like to ask about: ${home.title}`)
     setTimeout(() => sellNameRef.current?.focus(), 0)
   }
@@ -73,7 +90,7 @@ export default function HomeFinder() {
         </h2>
         <ul className="grid" id="grid">
           {shown.map((home, i) => (
-            <HomeCard key={home.id} home={home} eager={i < 3} onOpen={setOpenHome} />
+            <HomeCard key={home.id} home={home} eager={i < 3} onOpen={openListing} />
           ))}
         </ul>
         {shown.length === 0 && (
@@ -87,7 +104,7 @@ export default function HomeFinder() {
 
       <SellForm about={about} onAboutChange={setAbout} nameRef={sellNameRef} />
 
-      <HomeDialog home={openHome} dialogRef={dialogRef} onClosed={() => setOpenHome(null)} onAsk={askAbout} />
+      <HomeDialog home={openHome} dialogRef={dialogRef} onClosed={onDialogClosed} onAsk={askAbout} />
     </>
   )
 }

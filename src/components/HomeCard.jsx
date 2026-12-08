@@ -5,7 +5,7 @@ import { factsText, priceText } from '../lib/format.js'
 export default function HomeCard({ home, eager, onOpen }) {
   return (
     <li className="card">
-      <button type="button" aria-haspopup="dialog" onClick={() => onOpen(home)}>
+      <button type="button" aria-haspopup="dialog" onClick={(e) => onOpen(home, e.currentTarget)}>
         {home.img ? (
           <div className="ph">
             <img
