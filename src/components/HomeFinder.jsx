@@ -1,0 +1,82 @@
+import { useEffect, useRef, useState } from 'react'
+import { HOMES } from '../data/homes.js'
+import SearchForm, { NO_FILTERS } from './SearchForm.jsx'
+import HomeCard from './HomeCard.jsx'
+import HomeDialog from './HomeDialog.jsx'
+import SellForm from './SellForm.jsx'
+
+// Search, listings, the details window and the "sell with us" form. They share state (asking
+// about a listing fills in the sell form), so they live in one component.
+export default function HomeFinder() {
+  const [filters, setFilters] = useState(NO_FILTERS)
+  const [openHome, setOpenHome] = useState(null)
+  const [about, setAbout] = useState('')
+
+  const firstDealRef = useRef(null)
+  const dialogRef = useRef(null)
+  const sellNameRef = useRef(null)
+
+  const shown = HOMES.filter(
+    (h) =>
+      (filters.deal === 'all' || h.deal === filters.deal) &&
+      (filters.town === 'all' || h.town === filters.town) &&
+      h.beds >= Number(filters.beds),
+  )
+
+  // The Buy and Rent links in the top bar are plain HTML outside this component, so listen for
+  // their clicks here and set the filter to match. The link itself still scrolls to the listings.
+  useEffect(() => {
+    function onClick(e) {
+      const link = e.target.closest('a[data-deal]')
+      if (link) setFilters((f) => ({ ...f, deal: link.dataset.deal }))
+    }
+    document.addEventListener('click', onClick)
+    return () => document.removeEventListener('click', onClick)
+  }, [])
+
+  // Open the details window once the chosen listing has rendered into it.
+  useEffect(() => {
+    if (openHome && !dialogRef.current.open) dialogRef.current.showModal()
+  }, [openHome])
+
+  function clearFilters() {
+    setFilters(NO_FILTERS)
+    firstDealRef.current.focus()
+  }
+
+  function askAbout(home) {
+    setAbout(`I'd like to ask about: ${home.title}`)
+    setTimeout(() => sellNameRef.current?.focus(), 0)
+  }
+
+  return (
+    <>
+      <section className="top" id="top">
+        <h1>Find a home in Cavite.</h1>
+        <SearchForm filters={filters} onChange={setFilters} firstDealRef={firstDealRef} />
+      </section>
+
+      <section className="homes" id="homes" aria-labelledby="homes-h">
+        <h2 id="homes-h" className="count" aria-live="polite">
+          {shown.length === 1 ? '1 home' : `${shown.length} homes`}
+        </h2>
+        <ul className="grid" id="grid">
+          {shown.map((home, i) => (
+            <HomeCard key={home.id} home={home} eager={i < 3} onOpen={setOpenHome} />
+          ))}
+        </ul>
+        {shown.length === 0 && (
+          <div className="empty" id="empty">
+            <p className="empty-title">No homes match</p>
+            <p>Try another town or fewer bedrooms.</p>
+            <button className="btn btn-ghost" type="button" id="clear" onClick={clearFilters}>Clear filters</button>
+          </div>
+        )}
+      </section>
+
+      <SellForm about={about} onAboutChange={setAbout} nameRef={sellNameRef} />
+
+      <HomeDialog home={openHome} dialogRef={dialogRef} onClosed={() => setOpenHome(null)} onAsk={askAbout} />
+    </>
+  )
+}
