@@ -117,8 +117,11 @@ section { padding: clamp(72px, 9vw, 120px) var(--m) 0; }
   .home-dialog[open] { grid-template-columns: 1fr; }
   .dlg-pic { min-height: 0; aspect-ratio: 16 / 10; }
 }
-@media (max-width: 560px) {
+/* Below about 653 px the header button would wrap onto a row of its own */
+@media (max-width: 700px) {
   .site-head .btn-small { display: none; }
+}
+@media (max-width: 560px) {
   .search { width: 100%; }
   .deal { width: 100%; }
   .deal label { flex: 1; }

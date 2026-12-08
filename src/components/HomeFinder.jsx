@@ -41,6 +41,7 @@ export default function HomeFinder() {
   // their clicks here and set the filter to match. The link itself still scrolls to the listings.
   useEffect(() => {
     function onClick(e) {
+      if (e.ctrlKey || e.shiftKey || e.metaKey || e.altKey) return // opens a new tab or window instead
       const link = e.target.closest('a[data-deal]')
       if (link) setFilters((f) => ({ ...f, deal: link.dataset.deal }))
     }
@@ -84,7 +85,7 @@ export default function HomeFinder() {
 
   return (
     <>
-      <section className="top" id="top">
+      <section className="top">
         <h1>Find a home in Cavite.</h1>
         <SearchForm formRef={searchRef} filters={filters} onChange={setFilters} firstDealRef={firstDealRef} />
       </section>

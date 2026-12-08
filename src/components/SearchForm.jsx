@@ -32,9 +32,10 @@ export default function SearchForm({ formRef, filters, onChange, firstDealRef })
         <span>Town</span>
         <select name="town" value={filters.town} onChange={update('town')}>
           <option value="all">Imus, Bacoor, Dasmariñas</option>
-          <option>Imus</option>
-          <option>Bacoor</option>
-          <option>Dasmariñas</option>
+          {/* Explicit values: a page translator rewrites the option text, not the value. */}
+          <option value="Imus">Imus</option>
+          <option value="Bacoor">Bacoor</option>
+          <option value="Dasmariñas">Dasmariñas</option>
         </select>
       </label>
       <label className="field">
