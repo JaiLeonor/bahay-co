@@ -1,19 +1,27 @@
 import { factsText, priceText } from '../lib/format.js'
 
+// The photo's shown width, for picking a copy: one column up to about 733 px (the screen less its
+// margins), then two columns (under half the screen), then 320-433 px cards. Never less than shown.
+const SIZES = '(max-width: 733px) 100vw, (max-width: 1103px) 50vw, 440px'
+
 // One listing in the results. The first few load their photo straight away; the rest wait
-// until they're scrolled near.
-export default function HomeCard({ home, eager, onOpen }) {
+// until they're scrolled near. The first one's photo is likely the biggest thing on a phone's
+// first screen, so it's fetched ahead of everything else (`priority`).
+export default function HomeCard({ home, photo, eager, priority, onOpen }) {
   return (
     <li className="card">
       <button type="button" aria-haspopup="dialog" onClick={(e) => onOpen(home, e.currentTarget)}>
-        {home.img ? (
+        {photo ? (
           <div className="ph">
             <img
-              src={`/img/${home.img}`}
-              width={home.w}
-              height={home.h}
+              src={photo.src}
+              srcSet={photo.srcSet}
+              sizes={SIZES}
+              width={photo.width}
+              height={photo.height}
               alt={home.title}
               loading={eager ? undefined : 'lazy'}
+              fetchPriority={priority ? 'high' : undefined}
               decoding="async"
             />
           </div>

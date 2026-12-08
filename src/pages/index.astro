@@ -4,10 +4,19 @@ import SiteHeader from '../components/SiteHeader.jsx'
 import HomeFinder from '../components/HomeFinder.jsx'
 import Agents from '../components/Agents.jsx'
 import SiteFooter from '../components/SiteFooter.jsx'
+import { HOMES } from '../data/homes.js'
+import { photo } from '../lib/photos.js'
 
 // Every component is React. Ones without a client:* directive become plain HTML at build time
 // and send no JavaScript; HomeFinder (search, listings, details window, sell form) also runs in
 // the browser, because it responds to taps. Its listings are still in the built HTML.
+
+// Listing photos live in src/assets/img so Astro can make sized WebP copies of them at build
+// time; HomeFinder gets them as { [file name]: { src, srcSet, width, height } }.
+const files = import.meta.glob('../assets/img/*', { eager: true, import: 'default' })
+const photos = Object.fromEntries(
+  await Promise.all(HOMES.filter((h) => h.img).map(async (h) => [h.img, await photo(files[`../assets/img/${h.img}`])])),
+)
 ---
 
 <Layout
@@ -16,7 +25,7 @@ import SiteFooter from '../components/SiteFooter.jsx'
 >
   <SiteHeader />
   <main id="main">
-    <HomeFinder client:load />
+    <HomeFinder client:load photos={photos} />
     <Agents />
   </main>
   <SiteFooter />

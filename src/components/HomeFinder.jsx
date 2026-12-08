@@ -7,7 +7,8 @@ import SellForm from './SellForm.jsx'
 
 // Search, listings, the details window and the "sell with us" form. They share state (asking
 // about a listing fills in the sell form), so they live in one component.
-export default function HomeFinder() {
+// `photos`: the listing photos' sized copies, by file name, made at build time in index.astro.
+export default function HomeFinder({ photos }) {
   const [filters, setFilters] = useState(NO_FILTERS)
   const [openHome, setOpenHome] = useState(null)
   const [about, setAbout] = useState('')
@@ -96,7 +97,7 @@ export default function HomeFinder() {
         </h2>
         <ul className="grid" id="grid">
           {shown.map((home, i) => (
-            <HomeCard key={home.id} home={home} eager={i < 3} onOpen={openListing} />
+            <HomeCard key={home.id} home={home} photo={photos[home.img]} eager={i < 3} priority={i === 0} onOpen={openListing} />
           ))}
         </ul>
         {shown.length === 0 && (
@@ -110,7 +111,7 @@ export default function HomeFinder() {
 
       <SellForm about={about} onAboutChange={setAbout} nameRef={sellNameRef} sentBy={sentBy} onSent={setSentBy} />
 
-      <HomeDialog home={openHome} dialogRef={dialogRef} onClosed={onDialogClosed} onAsk={askAbout} />
+      <HomeDialog home={openHome} photo={openHome && photos[openHome.img]} dialogRef={dialogRef} onClosed={onDialogClosed} onAsk={askAbout} />
     </>
   )
 }

@@ -1,9 +1,14 @@
 import { useEffect } from 'react'
 import { factsText, priceText } from '../lib/format.js'
 
+// The photo's shown width, for picking a copy: the window less its 16 px margins when it's one
+// column, else its 1.2fr share of 920 px.
+const SIZES = '(max-width: 860px) calc(100vw - 32px), 502px'
+
 // The details window for one listing: a native modal <dialog>. Esc closes it and closedby="any"
 // lets a click outside close it. HomeFinder puts focus back on the listing that opened it.
-export default function HomeDialog({ home, dialogRef, onClosed, onAsk }) {
+// `photo`: the listing photo's sized copies (see HomeFinder), or null when it has none.
+export default function HomeDialog({ home, photo, dialogRef, onClosed, onAsk }) {
   // Safari doesn't support closedby yet: there, a left click or tap that starts and ends outside
   // the box closes it. It closes on the click, not on pointerup, so the click is used up on the
   // window and a tap over another listing doesn't open that one too. (Checking the pointer
@@ -41,7 +46,11 @@ export default function HomeDialog({ home, dialogRef, onClosed, onAsk }) {
       {home && (
         <>
           <div className="dlg-pic" id="dlg-pic">
-            {home.img ? <img src={`/img/${home.img}`} width={home.w} height={home.h} alt={home.title} /> : 'Photos coming soon'}
+            {photo ? (
+              <img src={photo.src} srcSet={photo.srcSet} sizes={SIZES} width={photo.width} height={photo.height} alt={home.title} />
+            ) : (
+              'Photos coming soon'
+            )}
           </div>
           <div className="dlg-body">
             <p className="dlg-price" id="dlg-price">{`${priceText(home)} · ${home.deal === 'rent' ? 'for rent' : 'for sale'}`}</p>
