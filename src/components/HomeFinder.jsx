@@ -28,23 +28,36 @@ export default function HomeFinder({ photos }) {
       h.beds >= Number(filters.beds),
   )
 
-  // Filters picked before the scripts loaded are already in the form; start from them.
+  // Filters picked before the scripts loaded are already in the form; start from them. The top
+  // bar's Buy and Rent links from another page or a new tab ask for a deal in the address
+  // (?deal=rent); that applies unless the visitor already picked Buy or Rent here.
   useEffect(() => {
     const picked = new FormData(searchRef.current)
+    const pickedDeal = picked.get('deal') ?? NO_FILTERS.deal
+    const asked = new URLSearchParams(location.search).get('deal')
     setFilters({
-      deal: picked.get('deal') ?? NO_FILTERS.deal,
+      deal: pickedDeal === NO_FILTERS.deal && (asked === 'buy' || asked === 'rent') ? asked : pickedDeal,
       town: picked.get('town') ?? NO_FILTERS.town,
       beds: picked.get('beds') ?? NO_FILTERS.beds,
     })
   }, [])
 
   // The Buy and Rent links in the top bar are plain HTML outside this component, so listen for
-  // their clicks here and set the filter to match. The link itself still scrolls to the listings.
+  // their clicks here. A plain click sets the filter, puts the choice in the address and jumps to
+  // the listings, without reloading the page (the link's ?deal= would reload it). Other clicks
+  // (Ctrl, Shift, Cmd, Alt, middle) open a new tab or window, which reads ?deal= itself.
   useEffect(() => {
     function onClick(e) {
-      if (e.ctrlKey || e.shiftKey || e.metaKey || e.altKey) return // opens a new tab or window instead
+      if (e.button !== 0 || e.ctrlKey || e.shiftKey || e.metaKey || e.altKey) return
       const link = e.target.closest('a[data-deal]')
-      if (link) setFilters((f) => ({ ...f, deal: link.dataset.deal }))
+      if (!link) return
+      e.preventDefault()
+      setFilters((f) => ({ ...f, deal: link.dataset.deal }))
+      // One new history entry, as the #homes link made, so Back returns to where the visitor was.
+      history.pushState(null, '', `?deal=${link.dataset.deal}`)
+      // The same jump to #homes the link made before (scroll, :target, where Tab goes next), in
+      // the entry just added rather than a second one.
+      location.replace('#homes')
     }
     document.addEventListener('click', onClick)
     return () => document.removeEventListener('click', onClick)
@@ -69,8 +82,21 @@ export default function HomeFinder({ photos }) {
     else openerRef.current?.focus()
   }
 
+  // Filters the visitor changes here. A new Buy / Rent / All choice goes in the address too, so a
+  // copied link opens what's on screen. It replaces the address rather than adding a Back step, and
+  // keeps the rest of it (#homes, other parameters). Only a visitor's change does this, not loading.
+  function changeFilters(next) {
+    if (next.deal !== filters.deal) {
+      const url = new URL(location.href)
+      if (next.deal === NO_FILTERS.deal) url.searchParams.delete('deal')
+      else url.searchParams.set('deal', next.deal)
+      history.replaceState(history.state, '', url)
+    }
+    setFilters(next)
+  }
+
   function clearFilters() {
-    setFilters(NO_FILTERS)
+    changeFilters(NO_FILTERS)
     firstDealRef.current.focus()
   }
 
@@ -88,7 +114,7 @@ export default function HomeFinder({ photos }) {
     <>
       <section className="top">
         <h1>Find a home in Cavite.</h1>
-        <SearchForm formRef={searchRef} filters={filters} onChange={setFilters} firstDealRef={firstDealRef} />
+        <SearchForm formRef={searchRef} filters={filters} onChange={changeFilters} firstDealRef={firstDealRef} />
       </section>
 
       <section className="homes" id="homes" aria-labelledby="homes-h">

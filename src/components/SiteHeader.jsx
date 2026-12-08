@@ -12,9 +12,10 @@ export default function SiteHeader({ home = '' }) {
         <a className="logo" href={home || '#top'}>Bahay & Co.</a>
         <nav aria-label="Main">
           <ul className="nav">
-            {/* data-deal: HomeFinder sets the Buy/Rent filter when these are clicked */}
-            <li><a href={`${home}#homes`} data-deal="buy">Buy</a></li>
-            <li><a href={`${home}#homes`} data-deal="rent">Rent</a></li>
+            {/* ?deal= sets the Buy/Rent filter when the home page opens (from the 404 page or in a
+                new tab); data-deal lets HomeFinder set it on a click within the home page. */}
+            <li><a href={`${home}?deal=buy#homes`} data-deal="buy">Buy</a></li>
+            <li><a href={`${home}?deal=rent#homes`} data-deal="rent">Rent</a></li>
             <li><a href={`${home}#sell`}>Sell with us</a></li>
             <li><a href={`${home}#agents`}>Agents</a></li>
           </ul>
