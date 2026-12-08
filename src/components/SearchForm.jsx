@@ -7,11 +7,11 @@ const DEALS = [
 ]
 
 // The listing filters. Results update as soon as a choice changes; there's no search button.
-export default function SearchForm({ filters, onChange, firstDealRef }) {
+export default function SearchForm({ formRef, filters, onChange, firstDealRef }) {
   const update = (field) => (e) => onChange({ ...filters, [field]: e.target.value })
 
   return (
-    <form className="search" id="search" role="search" aria-label="Search homes">
+    <form className="search" id="search" role="search" aria-label="Search homes" ref={formRef}>
       <fieldset className="deal">
         <legend className="sr-only">Buy or rent</legend>
         {DEALS.map(([value, text], i) => (

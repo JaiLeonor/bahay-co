@@ -7,8 +7,19 @@ export default function SellForm({ about, onAboutChange, nameRef }) {
   const [phone, setPhone] = useState('')
   const [error, setError] = useState('')
   const [sentBy, setSentBy] = useState(null)
+  const [ready, setReady] = useState(false)
   const phoneRef = useRef(null)
+  const aboutRef = useRef(null)
   const doneRef = useRef(null)
+
+  // Anything typed before the scripts loaded is already in the fields; keep it. Until then the
+  // send button stays inactive, so Enter can't send the form as a plain page request.
+  useEffect(() => {
+    setName(nameRef.current.value)
+    setPhone(phoneRef.current.value)
+    if (aboutRef.current.value) onAboutChange(aboutRef.current.value)
+    setReady(true)
+  }, [])
 
   useEffect(() => {
     if (sentBy) doneRef.current.focus()
@@ -79,11 +90,11 @@ export default function SellForm({ about, onAboutChange, nameRef }) {
           </label>
           <label className="field field-wide">
             <span>About the home (optional)</span>
-            <textarea name="about" rows="4" value={about} onChange={(e) => onAboutChange(e.target.value)} />
+            <textarea name="about" rows="4" ref={aboutRef} value={about} onChange={(e) => onAboutChange(e.target.value)} />
           </label>
           <p className="form-error field-wide" id="sell-error" role="alert">{error}</p>
           <div className="field-wide sell-foot">
-            <button className="btn" type="submit">Send details</button>
+            <button className="btn" type="submit" disabled={!ready}>Send details</button>
           </div>
         </form>
       )}

@@ -12,6 +12,7 @@ export default function HomeFinder() {
   const [openHome, setOpenHome] = useState(null)
   const [about, setAbout] = useState('')
 
+  const searchRef = useRef(null)
   const firstDealRef = useRef(null)
   const dialogRef = useRef(null)
   const sellNameRef = useRef(null)
@@ -22,6 +23,16 @@ export default function HomeFinder() {
       (filters.town === 'all' || h.town === filters.town) &&
       h.beds >= Number(filters.beds),
   )
+
+  // Filters picked before the scripts loaded are already in the form; start from them.
+  useEffect(() => {
+    const picked = new FormData(searchRef.current)
+    setFilters({
+      deal: picked.get('deal') ?? NO_FILTERS.deal,
+      town: picked.get('town') ?? NO_FILTERS.town,
+      beds: picked.get('beds') ?? NO_FILTERS.beds,
+    })
+  }, [])
 
   // The Buy and Rent links in the top bar are plain HTML outside this component, so listen for
   // their clicks here and set the filter to match. The link itself still scrolls to the listings.
@@ -53,7 +64,7 @@ export default function HomeFinder() {
     <>
       <section className="top" id="top">
         <h1>Find a home in Cavite.</h1>
-        <SearchForm filters={filters} onChange={setFilters} firstDealRef={firstDealRef} />
+        <SearchForm formRef={searchRef} filters={filters} onChange={setFilters} firstDealRef={firstDealRef} />
       </section>
 
       <section className="homes" id="homes" aria-labelledby="homes-h">
