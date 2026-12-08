@@ -2,10 +2,17 @@ import { useEffect, useRef, useState } from 'react'
 
 const PHONE_MESSAGE = 'Please enter a mobile number, like 0917 123 4567.'
 
-// "Sell with us": an owner leaves their details for an agent to call back.
-// `about` and `sentBy` live in HomeFinder so "Ask about this home" can fill in the note and
-// bring the form back after a send.
-export default function SellForm({ about, onAboutChange, nameRef, sentBy, onSent }) {
+const TOWNS = ['Imus', 'Bacoor', 'Dasmariñas', 'Elsewhere in Cavite']
+const OWNER_WANTS = ['Sell', 'Rent it out']
+// What "Ask about this home" picks, by the listing's deal.
+export const BUYER_WANTS = { buy: 'Buy this home', rent: 'Rent this home' }
+export const SELL_DEFAULTS = { town: TOWNS[0], want: OWNER_WANTS[0] }
+
+// "Sell with us": an owner leaves their details for an agent to call back; with "Buy this home"
+// or "Rent this home" chosen it's an enquiry about a listing instead, worded to match.
+// `about`, `town`, `want` and `sentBy` live in HomeFinder so "Ask about this home" can fill them
+// in and bring the form back after a send.
+export default function SellForm({ about, onAboutChange, town, onTownChange, want, onWantChange, nameRef, sentBy, onSent }) {
   const [name, setName] = useState('')
   const [phone, setPhone] = useState('')
   const [error, setError] = useState('')
@@ -14,15 +21,20 @@ export default function SellForm({ about, onAboutChange, nameRef, sentBy, onSent
   const [tries, setTries] = useState(0)
   const [ready, setReady] = useState(false)
   const phoneRef = useRef(null)
+  const townRef = useRef(null)
+  const wantRef = useRef(null)
   const aboutRef = useRef(null)
   const doneRef = useRef(null)
   const startingAgainRef = useRef(false)
+  const enquiry = Object.values(BUYER_WANTS).includes(want)
 
-  // Anything typed before the scripts loaded is already in the fields; keep it. Until then the
-  // send button stays inactive, so Enter can't send the form as a plain page request.
+  // Anything typed or picked before the scripts loaded is already in the fields; keep it. Until
+  // then the send button stays inactive, so Enter can't send the form as a plain page request.
   useEffect(() => {
     setName(nameRef.current.value)
     setPhone(phoneRef.current.value)
+    onTownChange(townRef.current.value)
+    onWantChange(wantRef.current.value)
     if (aboutRef.current.value) onAboutChange(aboutRef.current.value)
     setReady(true)
   }, [])
@@ -67,6 +79,8 @@ export default function SellForm({ about, onAboutChange, nameRef, sentBy, onSent
   function startAgain() {
     setName('')
     setPhone('')
+    onTownChange(SELL_DEFAULTS.town)
+    onWantChange(SELL_DEFAULTS.want)
     onAboutChange('')
     startingAgainRef.current = true
     onSent(null)
@@ -80,8 +94,17 @@ export default function SellForm({ about, onAboutChange, nameRef, sentBy, onSent
   return (
     <section className="sell" id="sell" aria-labelledby="sell-h">
       <div className="sell-text">
-        <h2 id="sell-h">Sell or rent out your home</h2>
-        <p>Tell us about it and an agent will call within two working days to arrange a visit and photos. No fee unless it sells or rents.</p>
+        {enquiry ? (
+          <>
+            <h2 id="sell-h">Ask about a home</h2>
+            <p>Leave your details and an agent will call within two working days to arrange a viewing.</p>
+          </>
+        ) : (
+          <>
+            <h2 id="sell-h">Sell or rent out your home</h2>
+            <p>Tell us about it and an agent will call within two working days to arrange a visit and photos. No fee unless it sells or rents.</p>
+          </>
+        )}
       </div>
 
       {sentBy ? (
@@ -113,18 +136,15 @@ export default function SellForm({ about, onAboutChange, nameRef, sentBy, onSent
           </label>
           <label className="field">
             <span>Town</span>
-            <select name="town">
-              <option>Imus</option>
-              <option>Bacoor</option>
-              <option>Dasmariñas</option>
-              <option>Elsewhere in Cavite</option>
+            {/* Explicit values: a page translator rewrites the option text, not the value. */}
+            <select name="town" ref={townRef} value={town} onChange={(e) => onTownChange(e.target.value)}>
+              {TOWNS.map((t) => <option key={t} value={t}>{t}</option>)}
             </select>
           </label>
           <label className="field">
             <span>I want to</span>
-            <select name="want">
-              <option>Sell</option>
-              <option>Rent it out</option>
+            <select name="want" ref={wantRef} value={want} onChange={(e) => onWantChange(e.target.value)}>
+              {[...OWNER_WANTS, ...Object.values(BUYER_WANTS)].map((w) => <option key={w} value={w}>{w}</option>)}
             </select>
           </label>
           <label className="field field-wide">

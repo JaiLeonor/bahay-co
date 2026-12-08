@@ -3,7 +3,7 @@ import { HOMES } from '../data/homes.js'
 import SearchForm, { NO_FILTERS } from './SearchForm.jsx'
 import HomeCard from './HomeCard.jsx'
 import HomeDialog from './HomeDialog.jsx'
-import SellForm from './SellForm.jsx'
+import SellForm, { BUYER_WANTS, SELL_DEFAULTS } from './SellForm.jsx'
 
 // Search, listings, the details window and the "sell with us" form. They share state (asking
 // about a listing fills in the sell form), so they live in one component.
@@ -12,6 +12,8 @@ export default function HomeFinder({ photos }) {
   const [filters, setFilters] = useState(NO_FILTERS)
   const [openHome, setOpenHome] = useState(null)
   const [about, setAbout] = useState('')
+  const [sellTown, setSellTown] = useState(SELL_DEFAULTS.town)
+  const [want, setWant] = useState(SELL_DEFAULTS.want)
   const [sentBy, setSentBy] = useState(null)
 
   const searchRef = useRef(null)
@@ -105,6 +107,9 @@ export default function HomeFinder({ photos }) {
     const line = `I'd like to ask about: ${home.title}`
     // Add the question to a note the visitor is still writing; after a send, start a new note.
     setAbout((note) => (note.trim() && !sentBy ? `${note.trimEnd()}\n${line}` : line))
+    // The form becomes an enquiry about this listing: its town, and buying or renting it.
+    setSellTown(home.town)
+    setWant(BUYER_WANTS[home.deal])
     setSentBy(null)
     // preventScroll: the #sell link does the scrolling, and a second scroll would cut it short.
     setTimeout(() => sellNameRef.current?.focus({ preventScroll: true }), 0)
@@ -135,7 +140,17 @@ export default function HomeFinder({ photos }) {
         )}
       </section>
 
-      <SellForm about={about} onAboutChange={setAbout} nameRef={sellNameRef} sentBy={sentBy} onSent={setSentBy} />
+      <SellForm
+        about={about}
+        onAboutChange={setAbout}
+        town={sellTown}
+        onTownChange={setSellTown}
+        want={want}
+        onWantChange={setWant}
+        nameRef={sellNameRef}
+        sentBy={sentBy}
+        onSent={setSentBy}
+      />
 
       <HomeDialog home={openHome} photo={openHome && photos[openHome.img]} dialogRef={dialogRef} onClosed={onDialogClosed} onAsk={askAbout} />
     </>
