@@ -11,6 +11,7 @@ export default function HomeFinder() {
   const [filters, setFilters] = useState(NO_FILTERS)
   const [openHome, setOpenHome] = useState(null)
   const [about, setAbout] = useState('')
+  const [sentBy, setSentBy] = useState(null)
 
   const searchRef = useRef(null)
   const firstDealRef = useRef(null)
@@ -73,8 +74,12 @@ export default function HomeFinder() {
 
   function askAbout(home) {
     askingRef.current = true
-    setAbout(`I'd like to ask about: ${home.title}`)
-    setTimeout(() => sellNameRef.current?.focus(), 0)
+    const line = `I'd like to ask about: ${home.title}`
+    // Add the question to a note the visitor is still writing; after a send, start a new note.
+    setAbout((note) => (note.trim() && !sentBy ? `${note.trimEnd()}\n${line}` : line))
+    setSentBy(null)
+    // preventScroll: the #sell link does the scrolling, and a second scroll would cut it short.
+    setTimeout(() => sellNameRef.current?.focus({ preventScroll: true }), 0)
   }
 
   return (
@@ -102,7 +107,7 @@ export default function HomeFinder() {
         )}
       </section>
 
-      <SellForm about={about} onAboutChange={setAbout} nameRef={sellNameRef} />
+      <SellForm about={about} onAboutChange={setAbout} nameRef={sellNameRef} sentBy={sentBy} onSent={setSentBy} />
 
       <HomeDialog home={openHome} dialogRef={dialogRef} onClosed={onDialogClosed} onAsk={askAbout} />
     </>

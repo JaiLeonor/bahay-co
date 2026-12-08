@@ -1,16 +1,17 @@
 import { useEffect, useRef, useState } from 'react'
 
 // "Sell with us": an owner leaves their details for an agent to call back.
-// `about` lives in HomeFinder so "Ask about this home" can fill it in.
-export default function SellForm({ about, onAboutChange, nameRef }) {
+// `about` and `sentBy` live in HomeFinder so "Ask about this home" can fill in the note and
+// bring the form back after a send.
+export default function SellForm({ about, onAboutChange, nameRef, sentBy, onSent }) {
   const [name, setName] = useState('')
   const [phone, setPhone] = useState('')
   const [error, setError] = useState('')
-  const [sentBy, setSentBy] = useState(null)
   const [ready, setReady] = useState(false)
   const phoneRef = useRef(null)
   const aboutRef = useRef(null)
   const doneRef = useRef(null)
+  const startingAgainRef = useRef(false)
 
   // Anything typed before the scripts loaded is already in the fields; keep it. Until then the
   // send button stays inactive, so Enter can't send the form as a plain page request.
@@ -23,6 +24,10 @@ export default function SellForm({ about, onAboutChange, nameRef }) {
 
   useEffect(() => {
     if (sentBy) doneRef.current.focus()
+    else if (startingAgainRef.current) {
+      startingAgainRef.current = false
+      nameRef.current.focus()
+    }
   }, [sentBy])
 
   function send(e) {
@@ -37,7 +42,15 @@ export default function SellForm({ about, onAboutChange, nameRef }) {
       return
     }
     setError('')
-    setSentBy(name.trim())
+    onSent(name.trim())
+  }
+
+  function startAgain() {
+    setName('')
+    setPhone('')
+    onAboutChange('')
+    startingAgainRef.current = true
+    onSent(null)
   }
 
   return (
@@ -52,6 +65,7 @@ export default function SellForm({ about, onAboutChange, nameRef }) {
           <h3>Thank you, <span id="sell-name">{sentBy}</span>.</h3>
           <p>An agent would call you within two working days.</p>
           <p className="note">This is a concept site, so nothing was sent.</p>
+          <button className="btn btn-ghost" type="button" id="sell-again" onClick={startAgain}>Send another</button>
         </div>
       ) : (
         <form className="sell-form" id="sell-form" noValidate onSubmit={send}>
