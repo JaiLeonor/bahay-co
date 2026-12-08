@@ -122,6 +122,14 @@ section { padding: clamp(72px, 9vw, 120px) var(--m) 0; }
 .dlg-body h1 { font-size: 1.75rem; }
 .dlg-actions { display: flex; justify-content: space-between; gap: 12px; margin-top: 8px; flex-wrap: wrap; }
 
+.not-found { padding: clamp(48px, 7vw, 96px) var(--m) 0; display: grid; gap: 16px; justify-items: start; }
+.not-found h1 { font-size: clamp(2.75rem, 1.6rem + 4.4vw, 5rem); }
+.not-found p { color: var(--muted); }
+/* The 404 page is shorter than most screens: let its main grow so the footer reaches the bottom
+   (align-content keeps the heading, line and button together at the top of the taller main). */
+body:has(.not-found) { display: flex; flex-direction: column; min-height: 100svh; }
+main.not-found { flex: 1; align-content: start; }
+
 .site-foot { margin-top: clamp(72px, 9vw, 120px); background: var(--acc); color: #fff; padding: 48px var(--m); display: grid; gap: 16px; }
 .site-foot p { max-width: 60ch; }
 .credits summary { cursor: pointer; font-weight: 600; min-height: 44px; display: flex; align-items: center; }

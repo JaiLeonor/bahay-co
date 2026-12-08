@@ -1,0 +1,21 @@
+---
+import Layout from '../layouts/Layout.astro'
+import SiteHeader from '../components/SiteHeader.jsx'
+import SiteFooter from '../components/SiteFooter.jsx'
+
+// Shown for any address that doesn't exist. Static, no React in the browser; the header's links
+// lead back to the home page's sections.
+---
+
+<Layout
+  title="Page not found · Bahay & Co. (concept)"
+  description="This page doesn't exist on the Bahay & Co. concept site."
+>
+  <SiteHeader home="/" />
+  <main id="main" class="not-found">
+    <h1>Page not found</h1>
+    <p>There's nothing at this address.</p>
+    <a class="btn" href="/">Go to the home page</a>
+  </main>
+  <SiteFooter />
+</Layout>
