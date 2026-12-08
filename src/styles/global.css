@@ -132,7 +132,7 @@ main.not-found { flex: 1; align-content: start; }
 
 .site-foot { margin-top: clamp(72px, 9vw, 120px); background: var(--acc); color: #fff; padding: 48px var(--m); display: grid; gap: 16px; }
 .site-foot p { max-width: 60ch; }
-.credits summary { cursor: pointer; font-weight: 600; min-height: 44px; display: flex; align-items: center; }
+.credits summary { cursor: pointer; font-weight: 600; min-height: 44px; padding-block: 10px; }
 .credits ul { display: grid; gap: 6px; font-size: 14px; padding-top: 8px; }
 
 @media (max-width: 860px) {
