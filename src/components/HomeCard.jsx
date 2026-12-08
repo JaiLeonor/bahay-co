@@ -19,7 +19,7 @@ export default function HomeCard({ home, photo, eager, priority, onOpen }) {
               sizes={SIZES}
               width={photo.width}
               height={photo.height}
-              alt={home.title}
+              alt=""
               loading={eager ? undefined : 'lazy'}
               fetchPriority={priority ? 'high' : undefined}
               decoding="async"
@@ -28,9 +28,14 @@ export default function HomeCard({ home, photo, eager, priority, onOpen }) {
         ) : (
           <div className="ph ph-none">Photos coming soon</div>
         )}
+        {/* The title names the card (and is in the built HTML for search engines), so the photo's
+            alt is empty: a screen reader would otherwise say the title twice. */}
         <div className="info">
-          <span className="deal-tag">{home.deal === 'rent' ? 'For rent' : 'For sale'}</span>
-          <span className="price">{priceText(home)}</span>
+          <span className="card-title">{home.title}</span>
+          <span className="price-line">
+            <span className="price">{priceText(home)}</span>
+            <span className="deal-tag">{home.deal === 'rent' ? 'For rent' : 'For sale'}</span>
+          </span>
           <span className="facts">{factsText(home)}</span>
         </div>
       </button>

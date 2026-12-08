@@ -88,9 +88,14 @@ section { padding: clamp(72px, 9vw, 120px) var(--m) 0; }
 .card button:hover .ph img { transform: scale(1.04); }
 .ph-none { display: grid; place-items: center; color: var(--muted); font-weight: 600; }
 .info { padding: 16px 18px 18px; display: grid; gap: 2px; }
-.price { font-weight: 800; font-size: 1.375rem; font-variant-numeric: tabular-nums; }
+/* The listing title is the strongest line; under it the price in the accent colour with "For sale"
+   or "For rent" beside it; the facts stay quieter. A title longer than two lines ends in "…"
+   (none does today); the details window shows it in full. */
+.card-title { font-weight: 700; font-size: 1.1875rem; line-height: 1.3; margin-bottom: 4px; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; }
+.price-line { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; }
+.price { font-weight: 700; font-size: 1.0625rem; font-variant-numeric: tabular-nums; color: var(--acc); }
 .deal-tag { color: var(--acc); font-weight: 600; font-size: 0.875rem; }
-.facts { color: var(--muted); font-size: 0.9375rem; }
+.facts { color: var(--muted); font-size: 0.9375rem; margin-top: 2px; }
 .empty { background: var(--card); padding: 40px; display: grid; gap: 8px; justify-items: start; }
 .empty-title { font-weight: 800; font-size: 1.25rem; }
 
