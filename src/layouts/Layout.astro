@@ -18,6 +18,10 @@ const { title, description } = Astro.props
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <Font cssVariable="--font-body" preload />
+    {/* With JavaScript off the send button never turns on, so drop its turning ring (it would turn
+        forever); the form says why. `html` outweighs the site's own .btn:disabled rules, whose
+        stylesheet comes later in the head and sets the loading cursor. */}
+    <noscript><style is:inline>html .btn:disabled, html .btn:disabled:hover { cursor: not-allowed; } .btn:disabled::before { display: none; }</style></noscript>
   </head>
   <body>
     <slot />

@@ -153,6 +153,7 @@ export default function SellForm({ about, onAboutChange, town, onTownChange, wan
           </label>
           <p className="form-error field-wide" id="sell-error" role="alert">{error && <span key={tries}>{error}</span>}</p>
           <div className="field-wide sell-foot">
+            <noscript><p className="note">Sending your property details needs JavaScript turned on.</p></noscript>
             <button className="btn" type="submit" disabled={!ready}>Send details</button>
           </div>
         </form>
