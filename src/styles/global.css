@@ -56,6 +56,7 @@ h3 { font-size: 1.25rem; letter-spacing: -0.01em; }
 .deal input:focus-visible + span { outline: 3px solid var(--ink); outline-offset: 2px; }
 .field { display: grid; gap: 4px; font-size: 13px; font-weight: 600; color: var(--muted); }
 .field select, .field input, .field textarea { min-height: 48px; padding: 10px 12px; border: 1px solid #c9c5bb; background: #fff; font: 400 16px Manrope, sans-serif; color: var(--ink); }
+.field input[aria-invalid='true'] { border-color: #9a2c12; box-shadow: 0 0 0 1px #9a2c12; }
 .field textarea { resize: vertical; }
 
 section { padding: clamp(72px, 9vw, 120px) var(--m) 0; }
@@ -85,7 +86,7 @@ section { padding: clamp(72px, 9vw, 120px) var(--m) 0; }
 .sell-foot { display: flex; justify-content: flex-end; }
 .form-error { color: #9a2c12; font-weight: 600; font-size: 15px; min-height: 0; }
 .form-error:empty { display: none; }
-.sell-done { background: var(--card); padding: 36px; display: grid; gap: 12px; }
+.sell-done { background: var(--card); padding: 36px; display: grid; gap: 12px; overflow-wrap: anywhere; }
 .sell-done .btn { justify-self: start; }
 
 .agent-list { display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px; margin: 32px 0 16px; }

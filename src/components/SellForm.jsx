@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 
+const PHONE_MESSAGE = 'Please enter a mobile number, like 0917 123 4567.'
+
 // "Sell with us": an owner leaves their details for an agent to call back.
 // `about` and `sentBy` live in HomeFinder so "Ask about this home" can fill in the note and
 // bring the form back after a send.
@@ -7,6 +9,9 @@ export default function SellForm({ about, onAboutChange, nameRef, sentBy, onSent
   const [name, setName] = useState('')
   const [phone, setPhone] = useState('')
   const [error, setError] = useState('')
+  const [badField, setBadField] = useState(null)
+  // Counts failed sends, so the same message twice is a new node and is announced again.
+  const [tries, setTries] = useState(0)
   const [ready, setReady] = useState(false)
   const phoneRef = useRef(null)
   const aboutRef = useRef(null)
@@ -30,18 +35,32 @@ export default function SellForm({ about, onAboutChange, nameRef, sentBy, onSent
     }
   }, [sentBy])
 
+  function edit(setValue) {
+    return (e) => {
+      setValue(e.target.value)
+      setError('')
+      setBadField(null)
+    }
+  }
+
+  function fail(field, message, ref) {
+    setError(message)
+    setBadField(field)
+    setTries((n) => n + 1)
+    ref.current.focus()
+  }
+
   function send(e) {
     e.preventDefault()
     const missing = [
-      [name, 'your name', nameRef],
-      [phone, 'mobile number', phoneRef],
-    ].find(([value]) => !value.trim())
-    if (missing) {
-      setError(`Please fill in ${missing[1]}.`)
-      missing[2].current.focus()
-      return
-    }
+      ['name', name, 'your name', nameRef],
+      ['phone', phone, 'your mobile number', phoneRef],
+    ].find(([, value]) => !value.trim())
+    if (missing) return fail(missing[0], `Please fill in ${missing[2]}.`, missing[3])
+    const digits = phone.replace(/[\s().-]/g, '')
+    if (!/^\+?\d{10,13}$/.test(digits)) return fail('phone', PHONE_MESSAGE, phoneRef)
     setError('')
+    setBadField(null)
     onSent(name.trim())
   }
 
@@ -52,6 +71,11 @@ export default function SellForm({ about, onAboutChange, nameRef, sentBy, onSent
     startingAgainRef.current = true
     onSent(null)
   }
+
+  const errorProps = (field) => ({
+    'aria-invalid': badField === field,
+    'aria-describedby': badField === field ? 'sell-error' : undefined,
+  })
 
   return (
     <section className="sell" id="sell" aria-labelledby="sell-h">
@@ -71,7 +95,7 @@ export default function SellForm({ about, onAboutChange, nameRef, sentBy, onSent
         <form className="sell-form" id="sell-form" noValidate onSubmit={send}>
           <label className="field">
             <span>Your name</span>
-            <input name="name" required autoComplete="name" ref={nameRef} value={name} onChange={(e) => setName(e.target.value)} />
+            <input name="name" required autoComplete="name" ref={nameRef} value={name} onChange={edit(setName)} {...errorProps('name')} />
           </label>
           <label className="field">
             <span>Mobile number</span>
@@ -83,7 +107,8 @@ export default function SellForm({ about, onAboutChange, nameRef, sentBy, onSent
               inputMode="tel"
               ref={phoneRef}
               value={phone}
-              onChange={(e) => setPhone(e.target.value)}
+              onChange={edit(setPhone)}
+              {...errorProps('phone')}
             />
           </label>
           <label className="field">
@@ -106,7 +131,7 @@ export default function SellForm({ about, onAboutChange, nameRef, sentBy, onSent
             <span>About the home (optional)</span>
             <textarea name="about" rows="4" ref={aboutRef} value={about} onChange={(e) => onAboutChange(e.target.value)} />
           </label>
-          <p className="form-error field-wide" id="sell-error" role="alert">{error}</p>
+          <p className="form-error field-wide" id="sell-error" role="alert">{error && <span key={tries}>{error}</span>}</p>
           <div className="field-wide sell-foot">
             <button className="btn" type="submit" disabled={!ready}>Send details</button>
           </div>
