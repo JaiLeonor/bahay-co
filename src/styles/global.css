@@ -1,3 +1,14 @@
+/* Arial sized to match Manrope while it loads, so text keeps its size and line breaks when the
+   web font arrives. Numbers from the latin Manrope file, by Astro's formula (see astro.config.mjs). */
+@font-face {
+  font-family: 'Manrope fallback';
+  src: local('Arial');
+  size-adjust: 99.4839%;
+  ascent-override: 107.153%;
+  descent-override: 30.1556%;
+  line-gap-override: 0%;
+}
+
 :root {
   --bg: #f6f5f2;
   --ink: #151a1f;
@@ -12,7 +23,8 @@
 *, *::before, *::after { box-sizing: border-box; }
 * { margin: 0; }
 html { scroll-behavior: smooth; }
-body { background: var(--bg); color: var(--ink); font: 400 16px/1.55 Manrope, system-ui, sans-serif; overflow-x: clip; }
+/* --font-body: Manrope, self-hosted by Astro's Fonts API (astro.config.mjs), then a size-matched fallback */
+body { background: var(--bg); color: var(--ink); font: 400 16px/1.55 var(--font-body, system-ui, sans-serif); overflow-x: clip; }
 img { display: block; max-width: 100%; }
 ul { list-style: none; padding: 0; }
 a { color: inherit; text-underline-offset: 0.2em; }
@@ -32,7 +44,7 @@ h3 { font-size: 1.25rem; letter-spacing: -0.01em; }
   display: inline-flex; align-items: center; justify-content: center;
   min-height: 50px; padding: 0 24px;
   background: var(--acc); color: #fff; border: 2px solid var(--acc);
-  font: 600 15px/1 Manrope, sans-serif; text-decoration: none; cursor: pointer;
+  font: 600 15px/1 var(--font-body, sans-serif); text-decoration: none; cursor: pointer;
   transition: background-color 0.2s, transform 0.15s;
 }
 .btn:hover { background: var(--acc-dark); border-color: var(--acc-dark); }
@@ -48,7 +60,8 @@ h3 { font-size: 1.25rem; letter-spacing: -0.01em; }
 .nav a:hover { color: var(--acc); }
 
 .top { display: flex; justify-content: space-between; align-items: end; gap: 32px; padding: 32px var(--m) 32px; flex-wrap: wrap; }
-.top h1 { font-size: clamp(2.75rem, 1.6rem + 4.4vw, 5rem); max-width: 11ch; }
+/* em, not ch: ch is the width of "0" in whichever font is showing, so the box would change when the web font arrives */
+.top h1 { font-size: clamp(2.75rem, 1.6rem + 4.4vw, 5rem); max-width: 6.5em; }
 .search { display: flex; align-items: end; gap: 12px; flex-wrap: wrap; background: var(--card); padding: 16px; }
 .deal { border: 0; padding: 0; display: flex; }
 .deal label { position: relative; cursor: pointer; }
@@ -58,7 +71,7 @@ h3 { font-size: 1.25rem; letter-spacing: -0.01em; }
 .deal input:checked + span { background: var(--acc); color: #fff; text-decoration: underline 2px; text-underline-offset: 5px; }
 .deal input:focus-visible + span { outline: 3px solid var(--ink); outline-offset: 2px; }
 .field { display: grid; gap: 4px; font-size: 13px; font-weight: 600; color: var(--muted); }
-.field select, .field input, .field textarea { min-height: 48px; padding: 10px 12px; border: 1px solid #8a8478; background: #fff; font: 400 16px Manrope, sans-serif; color: var(--ink); }
+.field select, .field input, .field textarea { min-height: 48px; padding: 10px 12px; border: 1px solid #8a8478; background: #fff; font: 400 16px var(--font-body, sans-serif); color: var(--ink); }
 .field input[aria-invalid='true'] { border-color: #9a2c12; box-shadow: 0 0 0 1px #9a2c12; }
 .field textarea { resize: vertical; }
 
