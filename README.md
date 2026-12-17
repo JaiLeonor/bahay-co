@@ -10,12 +10,23 @@ A concept website for a made-up family real estate agency selling and renting ho
 
 Forms show a confirmation only; nothing is sent, because there is no agency.
 
+## How it's built
+
+React components, built into a static site with [Astro](https://astro.build). The page arrives as finished HTML, so every listing shows up for search engines and link previews. The search, listings, details window and sell form run React in the browser so they respond to taps; the rest of the page sends no JavaScript.
+
+- `src/pages/index.astro`: the page, assembled from the components
+- `src/components/`: one React component per part of the page (`HomeFinder.jsx` holds the shared search state)
+- `src/data/homes.js`: the sample listings
+
 ## Run it
 
-Plain HTML, CSS and JavaScript, no build step. Open `index.html`, or serve the folder:
+Needs Node.js 22.23 or newer.
 
 ```bash
-python -m http.server 8000
+npm install
+npm run dev       # http://localhost:4321, reloads as you edit
+npm run build     # writes the finished site to dist/
+npm run preview   # serves dist/ the way visitors get it
 ```
 
-Photo credits are in the page footer and in `img/credits.json`.
+Photo credits are in the page footer and in `public/img/credits.json`. The photos are in `src/assets/img`; the build makes 640, 960 and 1280 px WebP copies of each, plus one at its own width (at most 1920 px).

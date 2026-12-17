@@ -1,0 +1,29 @@
+---
+import { Font } from 'astro:assets'
+import '../styles/global.css'
+
+const { title, description } = Astro.props
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#1f4e3d" />
+    {/* The .ico is for crawlers and browsers that ask for /favicon.ico; the PNG for phone home screens. */}
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <Font cssVariable="--font-body" preload />
+    {/* With JavaScript off the send button never turns on, so drop its turning ring (it would turn
+        forever); the form says why. `html` outweighs the site's own .btn:disabled rules, whose
+        stylesheet comes later in the head and sets the loading cursor. */}
+    <noscript><style is:inline>html .btn:disabled, html .btn:disabled:hover { cursor: not-allowed; } .btn:disabled::before { display: none; }</style></noscript>
+  </head>
+  <body>
+    <slot />
+  </body>
+</html>
