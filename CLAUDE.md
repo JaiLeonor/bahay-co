@@ -13,6 +13,25 @@ React 19, JavaScript, static output. The README covers what the site does and ho
 - In Cypress, never go Back over an entry the page added with `pushState`: it crashes the next visit.
   Check where Back would go with `navigation.entries()` instead (see the Gap 3 test in `gaps.cy.js`).
 
+- Writing Cypress tests (lessons from the 2026-12-07 sweep):
+  - On an Astro page, fake only what the test needs: `cy.clock(t0, ['Date', 'setInterval',
+    'clearInterval'])`, or `['Date']` for a frozen date. A bare `cy.clock(t0)` fakes `setTimeout`
+    too, and the islands never hydrate.
+  - `cy.clock` goes back to its start time on every page load. Alias it, and after `cy.reload()`
+    call `cy.get('@clock').invoke('setSystemTime', t0 + elapsed)`. One big `cy.tick` also runs
+    every timer the page starts along the way.
+  - `astro-island[ssr]` going away doesn't mean the island's effects have run. `hydrated()` must
+    wait for a marker an effect sets, and before moving the clock or firing an event, assert the
+    clock-driven render of every island the test checks afterwards.
+  - Cypress scrolls the target to the top edge: in on-screen checks act with
+    `{ scrollBehavior: 'center' }`. `html { scroll-behavior: smooth }` animates `scrollIntoView`,
+    so use `{ behavior: 'instant' }` before measuring.
+  - Cypress's Electron on Windows draws a ~15 px scrollbar: use
+    `document.documentElement.clientWidth` for the layout width, not `innerWidth`.
+  - For `clamp()` and `min()` sizes, work out every term at the real root size and width (rem
+    terms grow with text size), then measure in the browser before claiming a size.
+  - Make sure a red-first run fails for the bug's reason, not at a position or timing check.
+
 ## Decisions (don't re-ask)
 
 - The search, listings, details window and sell form share state, so they live in one component,
